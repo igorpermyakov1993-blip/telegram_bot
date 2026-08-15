@@ -44,6 +44,10 @@ def check_tasks():
     if len(remaining) != len(tasks):
         save_tasks(remaining)
 
+@app.route('/')
+def home():
+    return "Бот работает! Используй /add_task?time=ЧЧ:ММ&text=Задача"
+
 @app.route('/add_task', methods=['GET'])
 def add_task():
     time_str = request.args.get('time')
