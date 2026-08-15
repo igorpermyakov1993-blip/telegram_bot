@@ -4,6 +4,9 @@ import json
 import os
 from datetime import datetime
 import threading
+from flask import Flask, request
+
+app = Flask(__name__)
 
 TOKEN = "8694325592:AAF4HW6IvtX-6GFFnscLpJcDMhkcCl_jARg"
 CHAT_ID = "502357068"
@@ -40,6 +43,18 @@ def check_tasks():
             remaining.append(task)
     if len(remaining) != len(tasks):
         save_tasks(remaining)
+
+@app.route('/add_task', methods=['GET'])
+def add_task():
+    time_str = request.args.get('time')
+    task_text = request.args.get('text')
+    if not time_str or not task_text:
+        return "Ошибка: нужны параметры time и text"
+    tasks = load_tasks()
+    tasks.append({"time": time_str, "text": task_text})
+    save_tasks(tasks)
+    send_message(f"✅ Новая задача от помощника:\n{time_str} - {task_text}")
+    return f"Задача добавлена: {time_str} - {task_text}"
 
 def get_updates(offset=None):
     url = f"https://api.telegram.org/bot{TOKEN}/getUpdates"
@@ -129,4 +144,5 @@ def reminder_loop():
 if __name__ == "__main__":
     send_message("✅ Бот запущен и готов к работе!")
     threading.Thread(target=handle_commands, daemon=True).start()
-    reminder_loop()
+    threading.Thread(target=reminder_loop, daemon=True).start()
+    app.run(host="0.0.0.0", port=10000)
